@@ -21,6 +21,19 @@ function formatRank(index: number): string {
     return MEDALS[index] ?? `**#${index + 1}**`;
 }
 
+function rankRows<T>(
+    rows: readonly T[],
+    isTied: (a: T, b: T) => boolean,
+): { row: T; rankIndex: number }[] {
+    let rankIndex = 0;
+    return rows.map((row, idx) => {
+        if (idx > 0 && !isTied(rows[idx - 1], row)) {
+            rankIndex = idx;
+        }
+        return { row, rankIndex };
+    });
+}
+
 export const leaderboardCommand = defineGameCommand({
     meta: {
         name: 'leaderboard',
@@ -46,11 +59,19 @@ export const leaderboardCommand = defineGameCommand({
         }
 
         const topRows = rows.slice(0, LEADERBOARD_SIZE);
-        const lines = topRows.map((row, idx) => {
+        const ranked = rankRows(
+            topRows,
+            (a, b) =>
+                a.wins === b.wins &&
+                a.avg_score === b.avg_score &&
+                a.games_played === b.games_played,
+        );
+
+        const lines = ranked.map(({ row, rankIndex }) => {
             const avgFormatted = game.formatScore(row.avg_score);
             const winLabel = row.wins === 1 ? 'win' : 'wins';
             const gameLabel = row.games_played === 1 ? 'game' : 'games';
-            return `${formatRank(idx)} <@${row.user_id}> — **${row.wins} ${winLabel}** · ${avgFormatted} avg (${row.games_played} ${gameLabel})`;
+            return `${formatRank(rankIndex)} <@${row.user_id}> — **${row.wins} ${winLabel}** · ${avgFormatted} avg (${row.games_played} ${gameLabel})`;
         });
 
         return {
@@ -91,9 +112,11 @@ export async function buildDailyLeaderboardEmbed(
 
     const topRows = rows.slice(0, LEADERBOARD_SIZE);
     const puzzleId = topRows[0].puzzle_id;
-    const lines = topRows.map((row, idx) => {
+    const ranked = rankRows(topRows, (a, b) => a.score === b.score);
+
+    const lines = ranked.map(({ row, rankIndex }) => {
         const formatted = game.formatScore(row.score);
-        return `${formatRank(idx)} <@${row.user_id}> — ${formatted}`;
+        return `${formatRank(rankIndex)} <@${row.user_id}> — ${formatted}`;
     });
 
     return {

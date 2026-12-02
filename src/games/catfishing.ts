@@ -3,15 +3,14 @@ import { defineGame, normalizeText, type ParsedScore } from './utils';
 export const catfishingGame = defineGame({
     id: 'catfishing',
     displayName: 'Catfishing',
+    formatScore: (storedScore) => `${Math.round(storedScore * 5) / 10}/10`,
     parseScores: (content) => {
         if (typeof content !== 'string' || !content.trim()) return [];
 
         const text = normalizeText(content);
-        const hasCatfishingMarker = /\bcatfishing(?:\.net)?\b/i.test(text);
 
-        // Match "#XYZ - N/10" while preventing a score from crossing into
-        // another "#ABC" puzzle header or "catfishing.net" block header.
-        const pattern = /#(\d+)(?:(?!#\d+|catfishing\.net)[\s\S])*?[-–—−]\s*(\d+)\s*\/\s*(\d+)/gi;
+        const pattern =
+            /\bcatfishing(?:\.net)?\b[^\n#]*\n?\s*#(\d+)\s*[-–—−]\s*(\d+(?:\.5)?)\s*\/\s*(\d+)/gi;
 
         const results: ParsedScore[] = [];
 
@@ -24,13 +23,7 @@ export const catfishingGame = defineGame({
                 continue;
             }
 
-            // Require either an explicit "catfishing" / "catfishing.net" marker in the
-            // message or a standard 10-point Catfishing share format if pasted standalone.
-            if (!hasCatfishingMarker && maxScore !== 10) {
-                continue;
-            }
-
-            results.push({ puzzleId, score });
+            results.push({ puzzleId, score: Math.round(score * 2) });
         }
 
         return results;

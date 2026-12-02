@@ -12,10 +12,11 @@ import {
 import { getChannelGames, setChannelGames } from '../db/sync-state';
 import { GAMES, GAME_IDS, getGame, isGame, type GameId } from '../games';
 import type { CommandDefinition } from './utils';
+import { purgeChannelData } from '../db/purge';
 
 export const CONFIG_SELECT_ID = 'config:games';
 
-type ConfigSubcommandName = 'select' | 'enable-all' | 'disable-all';
+type ConfigSubcommandName = 'select' | 'enable-all' | 'disable-all' | 'purge';
 
 type ConfigSubcommandOption = Omit<APIApplicationCommandInteractionDataSubcommandOption, 'name'> & {
     name: ConfigSubcommandName;
@@ -40,6 +41,11 @@ export const configCommand: CommandDefinition<'config', [ConfigSubcommandOption]
             {
                 name: 'disable-all',
                 description: 'Disable all games in this channel',
+                type: ApplicationCommandOptionType.Subcommand,
+            },
+            {
+                name: 'purge',
+                description: 'Disable all games and delete all recorded scores in this channel',
                 type: ApplicationCommandOptionType.Subcommand,
             },
         ],
@@ -73,6 +79,18 @@ export const configCommand: CommandDefinition<'config', [ConfigSubcommandOption]
                         subcommand === 'enable-all'
                             ? `Enabled **all games** (${GAMES.map((g) => g.displayName).join(', ')}) in <#${interaction.channel.id}>.`
                             : `Disabled **all games** in <#${interaction.channel.id}>.`,
+                    flags: MessageFlags.Ephemeral,
+                },
+            };
+        }
+
+        if (subcommand === 'purge') {
+            await purgeChannelData(env.DB, interaction.guild_id, interaction.channel.id);
+
+            return {
+                type: InteractionResponseType.ChannelMessageWithSource,
+                data: {
+                    content: `Purged <#${interaction.channel.id}> — disabled all games and deleted all recorded scores and sync history.`,
                     flags: MessageFlags.Ephemeral,
                 },
             };
