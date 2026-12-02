@@ -3,6 +3,7 @@ import { defineGame, normalizeText, type ParsedScore } from './utils';
 export const krillionGame = defineGame({
     id: 'krillion',
     displayName: 'Krillion',
+    formatScore: (score) => `${Math.round(score)}m`,
     parseScores: (content) => {
         if (!content.trim()) return [];
 

@@ -1,8 +1,19 @@
 import { catfishingGame } from './catfishing';
 import { krillionGame } from './krillion';
+import { cluesBySamGame } from './clues-by-sam';
+import { chainleGame } from './chainle';
+import { fermiGame } from './fermi';
+import { noillirkGame } from './noillirk';
 
 // Register new games here
-export const GAMES = [catfishingGame, krillionGame] as const;
+export const GAMES = [
+    catfishingGame,
+    krillionGame,
+    cluesBySamGame,
+    chainleGame,
+    fermiGame,
+    noillirkGame,
+] as const;
 
 type Game = (typeof GAMES)[number];
 export type GameId = Game['id'];
