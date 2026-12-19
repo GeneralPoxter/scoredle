@@ -33,7 +33,7 @@ export const cluesBySamGame = defineGame({
         const text = normalizeText(content);
 
         const pattern =
-            /#CluesBySam\b[^\n]*?\b([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b[^\n]*?\bin\s+(?:less\s+than\s+(\d+)\s+minutes?|(\d+):(\d{2}))((?:\s*[🟩🟨🟡🟠]{4}){5})/gi;
+            /#CluesBySam\b[^\n]*?\b([A-Za-z]+)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})\b[^\n]*?\bin\s+(?:less\s+than\s+(\d+)\s+minutes?|(\d+):(\d{2}))(?<grid>(?:\s*(?:[🟩🟨🟡🟠]\uFE0F?\s*){4}){5})/giu;
 
         const results: ParsedScore[] = [];
 
@@ -45,7 +45,7 @@ export const cluesBySamGame = defineGame({
                 ? Number(match[4]) * 60
                 : Number(match[5]) * 60 + Number(match[6]);
 
-            const grid = match[7];
+            const grid = match.groups?.grid ?? '';
             const mistakes = (grid.match(/[🟨🟡🟠]/gu) ?? []).length;
 
             const score = mistakes * 10_000 + seconds;
